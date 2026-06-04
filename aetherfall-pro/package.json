@@ -1,0 +1,17 @@
+{
+  "name": "aetherfall-forged-mmorpg-online",
+  "version": "3.0.0",
+  "description": "A polished 2D online MMORPG/fighting prototype with accounts, friends, lobby, real-time rooms, progression and high-detail generated assets.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "NODE_ENV=development node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

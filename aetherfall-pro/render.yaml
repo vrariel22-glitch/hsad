@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: aetherfall-forged-mmorpg
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: aetherfall-data
+      mountPath: /var/data
+      sizeGB: 1

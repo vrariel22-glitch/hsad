@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Aetherfall Forged — MMORPG Online 2D</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preload" href="assets/terrain_atlas.jpg" as="image" />
+  <link rel="preload" href="assets/character_atlas.png" as="image" />
+</head>
+<body>
+  <div id="boot">
+    <div class="boot-card">
+      <div class="sigil"></div>
+      <h1>AETHERFALL FORGED</h1>
+      <p>cargando mundo online, atlas, audio y partículas...</p>
+      <div class="bar"><i id="loadbar"></i></div>
+      <small id="loadText">Inicializando motor</small>
+    </div>
+  </div>
+
+  <main id="auth" class="screen active">
+    <section class="auth-art">
+      <div class="moon"></div>
+      <div class="hero-card">
+        <canvas id="authPreview" width="420" height="520"></canvas>
+      </div>
+      <div class="auth-copy">
+        <b>Temporada I</b>
+        <h2>Forjá tu campeón, entrá a una región y peleá con amigos reales.</h2>
+        <p>Multijugador web, amigos, ranking, jefes, mapas, pase, tienda y combates fluidos.</p>
+      </div>
+    </section>
+    <section class="auth-panel glass">
+      <div class="brand"><span></span><div><b>Aetherfall</b><small>Online Prototype</small></div></div>
+      <div class="auth-tabs"><button class="active" data-auth="login">Iniciar sesión</button><button data-auth="register">Crear cuenta</button></div>
+      <label>Usuario<input id="username" maxlength="18" autocomplete="username" placeholder="Tu nombre" /></label>
+      <label>Contraseña<input id="password" type="password" autocomplete="current-password" placeholder="••••••••" /></label>
+      <div id="registerConfig" class="register-config hidden">
+        <div class="two"><label>Raza<select id="race"></select></label><label>Clase<select id="className"></select></label></div>
+        <div class="two"><label>Región<select id="region"></select></label><label>Aura<select id="aura"><option value="0">Ninguna</option><option value="1">Celeste</option><option value="2">Fuego</option><option value="3">Violeta</option><option value="4">Bosque</option></select></label></div>
+        <div class="sliders">
+          <label>Piel<input id="skin" type="range" min="0" max="5" value="2"></label>
+          <label>Pelo<input id="hair" type="range" min="0" max="7" value="3"></label>
+          <label>Rostro<input id="face" type="range" min="0" max="5" value="1"></label>
+          <label>Armadura<input id="armor" type="range" min="0" max="7" value="4"></label>
+        </div>
+      </div>
+      <button id="authBtn" class="primary">Entrar al mundo</button>
+      <p id="authMsg" class="msg"></p>
+    </section>
+  </main>
+
+  <main id="lobby" class="screen">
+    <nav class="topbar glass">
+      <div class="brand"><span></span><div><b>Aetherfall Forged</b><small id="onlineTag">conectado</small></div></div>
+      <div class="profile-pill"><canvas id="miniFace" width="44" height="44"></canvas><div><b id="playerName">Player</b><small id="playerStats">Nv. 1</small></div></div>
+      <button id="logoutBtn" class="ghost">Salir</button>
+    </nav>
+    <section class="lobby-grid">
+      <aside class="sidebar glass">
+        <button class="nav active" data-tab="play">Jugar</button>
+        <button class="nav" data-tab="character">Personaje</button>
+        <button class="nav" data-tab="friends">Amigos</button>
+        <button class="nav" data-tab="pass">Pase</button>
+        <button class="nav" data-tab="shop">Tienda</button>
+        <button class="nav" data-tab="ranking">Ranking</button>
+        <button class="nav" data-tab="settings">Gráficos</button>
+      </aside>
+
+      <section id="tab-play" class="tab active glass panel-xl">
+        <header class="panel-head"><div><small>Lobby online</small><h2>Elegí región, mapa y sala</h2></div><button id="refreshRooms" class="ghost">Actualizar</button></header>
+        <div class="play-layout">
+          <div class="create-box">
+            <h3>Crear sala</h3>
+            <div class="two"><label>Nombre<input id="roomName" value="Mazmorra épica"></label><label>Región<select id="roomRegion"></select></label></div>
+            <div class="two"><label>Mapa<select id="roomMap"></select></label><label>Modo<select id="roomMode"><option value="coop">Coop PvE</option><option value="ranked">Ranked PvE</option><option value="bossrush">Boss Rush</option><option value="pvp">PvP Arena</option></select></label></div>
+            <div class="two"><label>Dificultad<input id="difficulty" type="range" min="1" max="8" value="2"></label><label>Contraseña<input id="roomPass" placeholder="opcional"></label></div>
+            <button id="createRoom" class="primary">Crear y entrar</button>
+            <div class="room-code">Código actual: <b id="currentCode">—</b></div>
+            <div class="join-line"><input id="joinCode" placeholder="Código de sala"><button id="joinRoom" class="secondary">Unirse</button></div>
+          </div>
+          <div class="rooms-box"><h3>Salas públicas</h3><div id="roomsList" class="rooms-list"></div></div>
+        </div>
+        <div class="lobby-chat"><div id="lobbyMessages"></div><form id="lobbyChatForm"><input id="lobbyChatInput" placeholder="mensaje global"><button>Enviar</button></form></div>
+      </section>
+
+      <section id="tab-character" class="tab glass panel-xl">
+        <header class="panel-head"><div><small>Editor visual</small><h2>Personalizá tu campeón</h2></div><button id="saveCharacter" class="primary small">Guardar</button></header>
+        <div class="character-layout">
+          <div class="preview-stage"><canvas id="characterPreview" width="620" height="620"></canvas></div>
+          <div class="editor-form">
+            <div class="two"><label>Raza<select id="editRace"></select></label><label>Clase<select id="editClass"></select></label></div>
+            <div class="color-grid">
+              <label>Piel<input type="color" id="primary" value="#d8b88a"></label>
+              <label>Pelo<input type="color" id="hairColor" value="#2f2017"></label>
+              <label>Ropa<input type="color" id="cloth" value="#3457ff"></label>
+              <label>Metal<input type="color" id="metal" value="#d6e7ff"></label>
+              <label>Ojos<input type="color" id="eye" value="#8ee7ff"></label>
+            </div>
+            <div class="sliders big">
+              <label>Piel<input id="editSkin" type="range" min="0" max="5"></label>
+              <label>Pelo<input id="editHair" type="range" min="0" max="7"></label>
+              <label>Rostro<input id="editFace" type="range" min="0" max="5"></label>
+              <label>Armadura<input id="editArmor" type="range" min="0" max="7"></label>
+              <label>Aura<input id="editAura" type="range" min="0" max="6"></label>
+            </div>
+            <div class="class-info" id="classInfo"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-friends" class="tab glass panel-xl">
+        <header class="panel-head"><div><small>Social</small><h2>Amigos y solicitudes</h2></div><button id="refreshFriends" class="ghost">Actualizar</button></header>
+        <div class="friend-search"><input id="friendQuery" placeholder="Buscar usuario"><button id="searchFriend" class="secondary">Buscar</button></div>
+        <div class="three-cols"><div><h3>Resultados</h3><div id="friendResults" class="cards"></div></div><div><h3>Solicitudes</h3><div id="friendRequests" class="cards"></div></div><div><h3>Mis amigos</h3><div id="friendsList" class="cards"></div></div></div>
+      </section>
+
+      <section id="tab-pass" class="tab glass panel-xl"><header class="panel-head"><div><small>Temporada</small><h2>Pase de Aetherfall</h2></div></header><div id="passTrack" class="pass-track"></div><div class="missions"><h3>Misiones</h3><div id="missionsList"></div></div></section>
+      <section id="tab-shop" class="tab glass panel-xl"><header class="panel-head"><div><small>Mercado</small><h2>Tienda arcana</h2></div></header><div id="shopGrid" class="shop-grid"></div></section>
+      <section id="tab-ranking" class="tab glass panel-xl"><header class="panel-head"><div><small>Competitivo</small><h2>Ranking global</h2></div><button id="refreshRanking" class="ghost">Actualizar</button></header><div id="rankingList" class="ranking"></div></section>
+      <section id="tab-settings" class="tab glass panel-xl">
+        <header class="panel-head"><div><small>Rendimiento</small><h2>Configuración gráfica</h2></div></header>
+        <div class="settings-grid">
+          <label>Calidad<select id="gQuality"><option value="ultra">Ultra</option><option value="high">Alta</option><option value="medium">Media</option><option value="low">Baja</option></select></label>
+          <label>Escala render<input id="gScale" type="range" min="0.7" max="1.4" value="1" step="0.05"></label>
+          <label>Partículas<input id="gParticles" type="range" min="0" max="2" value="1.3" step="0.1"></label>
+          <label>Follaje<input id="gFoliage" type="range" min="0" max="2" value="1.2" step="0.1"></label>
+          <label>Sombras<select id="gShadows"><option value="on">Activadas</option><option value="soft">Suaves</option><option value="off">Desactivadas</option></select></label>
+          <label>Suavizado online<select id="gSmooth"><option value="on">Activado</option><option value="off">Directo</option></select></label>
+          <label>Sonido<input id="gVolume" type="range" min="0" max="1" value="0.65" step="0.05"></label>
+          <label>FPS máximo<select id="gFps"><option value="144">144</option><option value="90">90</option><option value="60">60</option><option value="30">30</option></select></label>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <main id="game" class="screen">
+    <canvas id="gameCanvas"></canvas>
+    <div id="hud">
+      <div class="vitals glass"><canvas id="hudFace" width="64" height="64"></canvas><div class="bars"><b id="hudName">Player</b><i class="hp"><span id="hpBar"></span></i><i class="energy"><span id="enBar"></span></i></div></div>
+      <div class="skills glass"><button>Click<br><small>Ataque</small></button><button>Q<br><small>Skill</small></button><button>E<br><small>AOE</small></button><button>R<br><small>Ultra</small></button><button>F<br><small>Final</small></button></div>
+      <div class="room-info glass"><b id="roomTitle">Sala</b><small id="waveTag">Oleada 1</small><small id="fpsTag">FPS</small><button id="startBattle" class="primary small">Iniciar</button><button id="backLobby" class="ghost small">Lobby</button></div>
+      <div id="eventFeed"></div>
+      <canvas id="minimap" width="180" height="120"></canvas>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
